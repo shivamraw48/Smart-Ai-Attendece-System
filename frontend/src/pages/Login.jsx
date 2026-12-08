@@ -140,16 +140,7 @@ const Login = () => {
             </div>
 
             {/* Remember Me */}
-            <div className="flex items-center">
-              <input
-                type="checkbox"
-                id="remember"
-                className="w-4 h-4 rounded border-slate-300 accent-primary-600"
-              />
-              <label htmlFor="remember" className="ml-2 text-sm text-slate-600">
-                Remember me
-              </label>
-            </div>
+           
 
             {/* Submit Button */}
             <button
@@ -166,19 +157,13 @@ const Login = () => {
           <div className="text-center">
             <p className="text-sm text-slate-600">
               Need help?{' '}
-              <button className="text-primary-600 hover:text-primary-700 font-medium">
-                Forgot password
-              </button>
+              
             </p>
           </div>
         </div>
 
-        {/* Info Box */}
-        <div className="mt-6 bg-primary-50 border border-primary-200 rounded-xl p-4">
-          <p className="text-sm text-primary-800">
-            💡 <strong>Demo Account:</strong> Use any valid email to test the system
-          </p>
-        </div>
+      
+       
       </div>
     </div>
   );

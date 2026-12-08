@@ -30,7 +30,7 @@ const Navigation = () => {
 
   const navLinks = [
     { path: '/register', label: '+ Register Student', icon: '📝' },
-    { path: '/dashboard', label: 'Dashboard', icon: '📊' },
+    
   ];
 
   return (

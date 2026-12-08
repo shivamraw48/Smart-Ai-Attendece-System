@@ -17,9 +17,10 @@ const Dashboard = () => {
   const [stats, setStats] = useState({ total: 0, present: 0, absent: 0 });
 
   // --- TIMETABLE STATE ---
+  const [timetableBatch, setTimetableBatch] = useState('A');
   const [schedule, setSchedule] = useState([]);
   const [timetableMsg, setTimetableMsg] = useState('');
-  const [newClass, setNewClass] = useState({ subject: '', batch: 'A', day: 'Monday', start: '', end: '' });
+  const [newClass, setNewClass] = useState({ subject: '', day: 'Monday', start: '', end: '' });
   const [classToDelete, setClassToDelete] = useState(null);
 
   // --- SECURITY CHECK ON LOAD ---
@@ -70,7 +71,7 @@ const Dashboard = () => {
   const fetchTimetable = async () => {
     try {
       const response = await axios.get(
-        `http://localhost:5000/api/timetable/${batch}`,
+        `http://localhost:5000/api/timetable/${timetableBatch}`,
         getAuthHeaders()
       );
       setSchedule(response.data);
@@ -80,21 +81,29 @@ const Dashboard = () => {
     }
   };
 
-  // Run fetches when tab or batch changes
+  // Fetch attendance when its tab or selected batch changes.
   useEffect(() => {
     if (activeTab === 'attendance') fetchAttendance();
-    if (activeTab === 'timetable') fetchTimetable();
   }, [batch, activeTab]);
+
+  // Fetch the timetable when its tab or selected batch changes.
+  useEffect(() => {
+    if (activeTab === 'timetable') fetchTimetable();
+  }, [timetableBatch, activeTab]);
 
   // Handle Adding a Class (Secured)
   const handleAddClass = async (e) => {
     e.preventDefault();
     setTimetableMsg('Saving...');
     try {
-      await axios.post('http://localhost:5000/api/timetable', newClass, getAuthHeaders());
+      await axios.post(
+        'http://localhost:5000/api/timetable',
+        { ...newClass, batch: timetableBatch },
+        getAuthHeaders()
+      );
       toast.success('✅ Class added successfully!');
       setTimetableMsg('');
-      setNewClass({ subject: '', batch: 'A', day: 'Monday', start: '', end: '' });
+      setNewClass({ subject: '', day: 'Monday', start: '', end: '' });
       fetchTimetable();
     } catch (err) {
       toast.error('❌ Error adding class');
@@ -126,6 +135,47 @@ const Dashboard = () => {
   };
 
   const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  
+  // --- EXPORT TO CSV LOGIC ---
+  const exportToCSV = () => {
+    if (attendanceRecords.length === 0) {
+      alert("No attendance records to export!");
+      return;
+    }
+
+    // 1. Create CSV Headers
+    const headers = ['Name', 'PRN', 'Subject', 'Date', 'Time Marked'];
+
+    // 2. Format the data into CSV rows
+    const today = new Date().toLocaleDateString();
+    const rows = attendanceRecords.map(record => [
+      `"${record.name}"`, 
+      `"${record.prn}"`,
+      `"${record.subject}"`,
+      `"${today}"`,
+      `"${record.timeMarked}"`
+    ]);
+
+    // 3. Combine headers and rows with newlines
+    const csvContent = [
+      headers.join(','),
+      ...rows.map(row => row.join(','))
+    ].join('\n');
+
+    // 4. Create a virtual file (Blob) and trigger the download
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    
+    // Name the file dynamically based on today's date
+    const safeDate = today.replace(/\//g, '-');
+    link.setAttribute('download', `Attendance_Report_${safeDate}.csv`);
+    link.href = url;
+    
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
@@ -188,7 +238,8 @@ const Dashboard = () => {
                 <option value="D">Batch D</option>
               </select>
 
-              <button className="ml-auto btn btn-primary flex items-center gap-2">
+              {/* EXPORT BUTTON UPDATED HERE */}
+              <button onClick={exportToCSV} className="ml-auto btn btn-primary flex items-center gap-2">
                 <Download size={18} />
                 Export as CSV
               </button>
@@ -272,8 +323,8 @@ const Dashboard = () => {
             <div className="flex items-center gap-4">
               <label className="font-semibold text-slate-900">Select Batch:</label>
               <select
-                value={newClass.batch}
-                onChange={(e) => setNewClass({ ...newClass, batch: e.target.value })}
+                value={timetableBatch}
+                onChange={(e) => setTimetableBatch(e.target.value)}
                 className="input w-48"
               >
                 <option value="A">Batch A</option>
@@ -372,7 +423,7 @@ const Dashboard = () => {
 
             {/* Schedule Display */}
             <div className="space-y-4">
-              <h3 className="text-xl font-semibold text-slate-900">Schedule for Batch {batch}</h3>
+              <h3 className="text-xl font-semibold text-slate-900">Schedule for Batch {timetableBatch}</h3>
 
               {schedule.length === 0 ? (
                 <div className="card text-center py-12">
