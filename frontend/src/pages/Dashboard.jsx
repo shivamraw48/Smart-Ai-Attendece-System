@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../api/axios';
 import { useNavigate } from 'react-router-dom';
 import { Calendar, Users, CheckCircle, Clock, AlertCircle, Download, Plus, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -47,8 +47,8 @@ const Dashboard = () => {
   const fetchAttendance = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(
-        `http://localhost:5000/api/attendance/batch/${batch}`,
+      const response = await api.get(
+        `/api/attendance/batch/${batch}`,
         getAuthHeaders()
       );
       setAttendanceRecords(response.data.data);
@@ -70,8 +70,8 @@ const Dashboard = () => {
   // Fetch Timetable (Secured)
   const fetchTimetable = async () => {
     try {
-      const response = await axios.get(
-        `http://localhost:5000/api/timetable/${timetableBatch}`,
+      const response = await api.get(
+        `/api/timetable/${timetableBatch}`,
         getAuthHeaders()
       );
       setSchedule(response.data);
@@ -96,8 +96,8 @@ const Dashboard = () => {
     e.preventDefault();
     setTimetableMsg('Saving...');
     try {
-      await axios.post(
-        'http://localhost:5000/api/timetable',
+      await api.post(
+        '/api/timetable',
         { ...newClass, batch: timetableBatch },
         getAuthHeaders()
       );
@@ -116,7 +116,7 @@ const Dashboard = () => {
     if (!classToDelete) return;
     
     try {
-      await axios.delete(`http://localhost:5000/api/timetable/${classToDelete}`, getAuthHeaders());
+      await api.delete(`/api/timetable/${classToDelete}`, getAuthHeaders());
       toast.success('✅ Class deleted successfully!');
       fetchTimetable(); // Refresh the list after deleting
     } catch (err) {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as faceapi from '@vladmandic/face-api';
-import axios from 'axios';
+import api from '../api/axios';
 import { Camera, CheckCircle, User, Clock } from 'lucide-react';
 
 const Kiosk = () => {
@@ -27,7 +27,7 @@ const Kiosk = () => {
         ]);
 
         setStatus('Downloading Student Database...');
-        const response = await axios.get('http://localhost:5000/api/students');
+        const response = await api.get('/api/students');
         
         // Bulletproof logic to ignore corrupted data
         const validStudents = response.data.filter(
@@ -109,7 +109,7 @@ const Kiosk = () => {
             setScanMessage(`Recognized ${bestMatch.label}. Checking timetable...`);
 
             try {
-              const res = await axios.post('http://localhost:5000/api/attendance/scan', {
+              const res = await api.post('/api/attendance/scan', {
                 prn: bestMatch.label
               });
               setScanMessage(`✅ ${res.data.message}`);

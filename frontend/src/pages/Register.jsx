@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import * as faceapi from '@vladmandic/face-api';
-import axios from 'axios';
+import api from '../api/axios';
 import { UserPlus, Camera, AlertCircle, CheckCircle, Loader2 } from 'lucide-react';
 
 const Register = () => {
@@ -72,7 +72,7 @@ const Register = () => {
         headers: { Authorization: `Bearer ${token}` }
       };
 
-      const response = await axios.post('http://localhost:5000/api/students/register', {
+      const response = await api.post('/api/students/register', {
         name: formData.name,
         prn: formData.prn,
         batch: formData.batch,
